@@ -159,4 +159,16 @@ el.insertAdjacentElement('afterend',d);var dots=d.children;
 function up(){var k=el.children[0],w=k.getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap||14);var i=Math.round(el.scrollLeft/w);if(el.scrollLeft+el.clientWidth>=el.scrollWidth-4)i=n-1;for(var j=0;j<n;j++)dots[j].className=j===i?'on':''}
 el.addEventListener('scroll',function(){requestAnimationFrame(up)},{passive:true});up()}
 Array.prototype.forEach.call(document.querySelectorAll(sel),setup)})();
+
+/* celular: setas e fade deixam claro que a faixa arrasta para o lado */
+(function(){if(!window.matchMedia||!matchMedia('(max-width:640px)').matches)return;
+var chev='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+function make(el,kind){var w=document.createElement('div');w.className='sw '+kind;el.parentNode.insertBefore(w,el);w.appendChild(el);
+var r=document.createElement('button'),l=document.createElement('button');r.type=l.type='button';r.className='sw-b sw-r';l.className='sw-b sw-l';r.innerHTML=chev;l.innerHTML=chev;r.setAttribute('aria-label','Ver mais');l.setAttribute('aria-label','Voltar');w.appendChild(l);w.appendChild(r);
+function up(){var max=el.scrollWidth-el.clientWidth;w.classList.toggle('has-l',el.scrollLeft>10);w.classList.toggle('has-r',el.scrollLeft<max-10);if(el.scrollLeft>10)w.classList.add('moved')}
+function go(dir){el.scrollBy({left:dir*el.clientWidth*.75,behavior:'smooth'})}
+r.addEventListener('click',function(){go(1)});l.addEventListener('click',function(){go(-1)});
+el.addEventListener('scroll',function(){requestAnimationFrame(up)},{passive:true});up();setTimeout(up,400)}
+Array.prototype.forEach.call(document.querySelectorAll('.ichips'),function(e){make(e,'sw-chips')});
+Array.prototype.forEach.call(document.querySelectorAll('.grid.g3,.grid.g4:not(.segs),.plans,.steps'),function(e){if(e.children.length>1)make(e,'sw-cards')})})();
 })();

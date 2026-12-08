@@ -663,3 +663,28 @@ footer::before{content:"";position:absolute;width:37.5rem;height:37.5rem;border-
   .cmp td:not(:first-child){font-size:0.65625rem;padding:0.75rem 1px;letter-spacing:-.2px}
   .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:1.875rem}
 }
+
+/* celular: setas de arrasto + fade nas bordas das faixas laterais */
+.sw{position:relative;min-width:0;max-width:100%}.sw-b{display:none}
+@media(max-width:640px){
+  .sw-b{position:absolute;top:50%;z-index:3;width:2.375rem;height:2.375rem;margin-top:-1.1875rem;border-radius:50%;border:0;background:#fff;color:var(--blue);display:grid;place-items:center;box-shadow:0 0.5rem 1.375rem -0.25rem rgba(8,30,120,.45),0 0 0 1px rgba(11,123,255,.14);opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .25s,transform .25s}
+  .sw-r{right:0.25rem}.sw-l{left:0.25rem}.sw-l svg{transform:rotate(180deg)}
+  .sw.has-r .sw-r{opacity:1;pointer-events:auto;transform:none;animation:swn 1.5s ease-in-out infinite}
+  .sw.has-l .sw-l{opacity:1;pointer-events:auto;transform:none}
+  .sw.moved .sw-r{animation:none}
+  .sw.sw-chips .sw-r{right:-0.875rem}.sw.sw-chips .sw-l{left:-0.875rem}.sw.sw-chips .sw-b{top:calc(50% - 0.1875rem)}
+  .sw.sw-cards .sw-b{top:auto;bottom:-1.375rem;margin-top:0;width:2.125rem;height:2.125rem}.sw.sw-cards .sw-r{right:auto;left:calc(50% + 3.875rem)}.sw.sw-cards .sw-l{left:calc(50% - 6rem)}
+  .sw.sw-chips.has-r .ichips{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+  .sw.sw-chips.has-l.has-r .ichips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 80%,transparent)}
+  .sw.sw-chips.has-l:not(.has-r) .ichips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+  @keyframes swn{0%,100%{transform:translateX(0)}50%{transform:translateX(0.3125rem)}}
+  /* formulario: nao da zoom no iPhone, selects lado a lado, titulo e botao sempre a vista */
+  .lf input[type=text],.lf input[type=tel],.lf select{font-size:1rem;height:3rem}
+  .lf .two{grid-template-columns:1fr 1fr;gap:0.625rem}
+  .lf .two label.l{font-size:0.75rem}
+  .lf-t{font-size:1.25rem}.lf-s{font-size:0.84375rem}
+  .lm-x{position:sticky;top:0.625rem;right:auto;margin:0.625rem 0.625rem -2.875rem auto;z-index:4;box-shadow:0 0.25rem 0.75rem rgba(5,15,64,.18)}
+  .lm-box .lf{padding-top:1.375rem}.lm-box .lf-t{padding-right:2.875rem}
+  .lm-box .submit{position:sticky;bottom:0.625rem;z-index:3;box-shadow:0 0.875rem 1.875rem -0.5rem rgba(11,123,255,.6),0 0 0 0.5rem #fff}
+  .lm-box .submit:disabled{box-shadow:0 0 0 0.5rem #fff}
+}
