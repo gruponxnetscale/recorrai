@@ -651,3 +651,15 @@ footer::before{content:"";position:absolute;width:37.5rem;height:37.5rem;border-
   .sec{padding:3.5rem 0}.sec-head{margin-bottom:1.875rem}
 }
 @media(max-width:640px){.plans{padding-top:1.625rem}}
+/* menu do celular: botao com tamanho certo e cabe em telas baixas */
+.mobile a.btn{padding:1.0625rem 1.875rem;font-size:1.0625rem;border-bottom:0;margin-top:1.25rem}
+@media(max-height:760px){.mobile{padding:5.75rem 1.75rem 1.75rem}.mobile a{font-size:1.375rem;padding:0.5625rem 0}.mobile a.btn{font-size:1.03125rem;padding:0.9375rem 1.75rem;margin-top:0.875rem}}
+/* celular: tabela comparativa cabe inteira, abas com fade na borda */
+@media(max-width:640px){
+  table.cmp{min-width:0;font-size:0.78125rem;table-layout:fixed}
+  .cmp th,.cmp td{padding:0.75rem 0.25rem}
+  .cmp th:first-child,.cmp td:first-child{width:36%;padding-left:0.75rem;text-align:left}
+  .cmp td svg{width:1.0625rem;height:1.0625rem}
+  .cmp td:not(:first-child){font-size:0.65625rem;padding:0.75rem 1px;letter-spacing:-.2px}
+  .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:1.875rem}
+}
