@@ -586,3 +586,7 @@ footer::before{content:"";position:absolute;width:37.5rem;height:37.5rem;border-
 .kw-l a{padding:0.4375rem 0.875rem;border-radius:6.1875rem;background:var(--bg);border:1px solid var(--line);font-size:0.875rem;font-weight:400;color:var(--ink);transition:.25s var(--ease)}
 .kw-l a:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-2px)}
 @media(max-width:900px){.kw{grid-template-columns:1fr}}
+/* logos na faixa de cima */
+.tag.lg{display:inline-flex;align-items:center;gap:0.5625rem;padding:0.5rem 1.25rem;min-height:2.875rem;background:#fff;border:1px solid var(--line)}
+.tag.lg img{display:block;height:var(--lh,1.5rem);width:auto;max-width:8.125rem;flex:none}
+.tag.lg b{font-weight:600;font-size:0.875rem;color:#13203f;letter-spacing:-.01em;white-space:nowrap}
