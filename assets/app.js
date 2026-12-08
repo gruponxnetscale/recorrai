@@ -142,13 +142,14 @@ document.addEventListener('click',function(e){
 var cl=e.target.closest('[data-close]');if(cl){closeModal();return}
 var t=e.target.closest('[data-lead]');if(!t)return;e.preventDefault();
 document.body.classList.remove('menu-open');
-var hf=$('#lead [data-lead-form]');
-if(hf&&!hf.classList.contains('sent')){
- var sec=$('#lead');
- if(inView(hf)){var i=$('input',hf);if(i)i.focus({preventScroll:true});hf.classList.remove('pulse');void hf.offsetWidth;hf.classList.add('pulse');return}
- var top=sec.getBoundingClientRect().top+scrollY;
- if(Math.abs(scrollY-top)<2600){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(function(){var i2=$('input',hf);i2&&i2.focus({preventScroll:true});hf.classList.remove('pulse');void hf.offsetWidth;hf.classList.add('pulse')},reduce?0:650);return}}
-openModal()});
+var hf=$('#lead [data-lead-form]'),sec=$('#lead');
+if(hf&&sec){
+ var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ function pulse(){var i=$('input',hf);if(i&&!coarse&&!hf.classList.contains('sent'))i.focus({preventScroll:true});hf.classList.remove('pulse');void hf.offsetWidth;hf.classList.add('pulse')}
+ var y=sec.getBoundingClientRect().top+scrollY-(innerWidth<=640?76:92);
+ if(Math.abs(scrollY-y)<8){pulse();return}
+ window.scrollTo({top:Math.max(0,y),behavior:reduce?'auto':'smooth'});setTimeout(pulse,reduce?0:700);return}
+location.href='index.html#lead'});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 
 /* carrosseis do celular: marcadores que acompanham o arrasto */
