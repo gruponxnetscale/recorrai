@@ -150,4 +150,13 @@ if(hf&&!hf.classList.contains('sent')){
  if(Math.abs(scrollY-top)<2600){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(function(){var i2=$('input',hf);i2&&i2.focus({preventScroll:true});hf.classList.remove('pulse');void hf.offsetWidth;hf.classList.add('pulse')},reduce?0:650);return}}
 openModal()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+/* carrosseis do celular: marcadores que acompanham o arrasto */
+(function(){var sel='.grid.g3,.grid.g4:not(.segs),.plans,.steps';
+function setup(el){if(el.dataset.dots)return;el.dataset.dots='1';var n=el.children.length;if(n<2)return;
+var d=document.createElement('div');d.className='dots';d.setAttribute('aria-hidden','true');for(var i=0;i<n;i++)d.appendChild(document.createElement('i'));
+el.insertAdjacentElement('afterend',d);var dots=d.children;
+function up(){var k=el.children[0],w=k.getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap||14);var i=Math.round(el.scrollLeft/w);if(el.scrollLeft+el.clientWidth>=el.scrollWidth-4)i=n-1;for(var j=0;j<n;j++)dots[j].className=j===i?'on':''}
+el.addEventListener('scroll',function(){requestAnimationFrame(up)},{passive:true});up()}
+Array.prototype.forEach.call(document.querySelectorAll(sel),setup)})();
 })();
