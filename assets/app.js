@@ -8,8 +8,8 @@ var head=$('header.top');
 function onScroll(){head&&head.classList.toggle('scrolled',window.scrollY>24)}
 onScroll();window.addEventListener('scroll',onScroll,{passive:true});
 var bg=$('.burger');
-if(bg){bg.addEventListener('click',function(){document.body.classList.toggle('menu-open')});
-$$('.mobile a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('menu-open')})})}
+if(bg){bg.addEventListener('click',function(){var o=document.body.classList.toggle('menu-open');bg.setAttribute('aria-expanded',o?'true':'false')});
+$$('.mobile a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('menu-open');if(bg)bg.setAttribute('aria-expanded','false')})})}
 
 /* reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14,rootMargin:'0px 0px -6% 0px'});
@@ -72,9 +72,10 @@ function clear(){timers.forEach(clearTimeout);timers=[];$$('.m',ms).forEach(func
 function add(m){var el=document.createElement('div');el.className='m '+m.k;
 var h='';if(m.w)h+='<span class="who">'+m.w+'</span>';
 if(m.k==='sys')h+='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'+m.t;else h+=m.t;
-if(m.pay)h+='<div class="pay"><span>Pix</span><span>Boleto</span><span>Cartão</span></div>';
-if(m.h)h+='<time>'+m.h+'</time>';el.innerHTML=h;ms.insertBefore(el,ty);requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show')})});
-while(ms.scrollHeight>ms.clientHeight+4&&$('.m',ms)&&$$('.m',ms).length>2){var f=$('.m',ms);if(f===el)break;f.remove()}}
+if(m.h)h+='<time>'+m.h+'</time>';el.innerHTML=h;ms.insertBefore(el,ty);
+var qr=null;if(m.pay){qr=document.createElement('div');qr.className='m qr';qr.innerHTML='<span>Pix</span><span>Boleto</span><span>Cartão</span>';ms.insertBefore(qr,ty)}
+requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show');if(qr)setTimeout(function(){qr.classList.add('show')},260)})});
+while(ms.scrollHeight>ms.clientHeight+4&&$$('.m',ms).length>2){var f=$('.m',ms);if(f===el)break;f.remove()}}
 function play(){if(playing)return;playing=true;clear();var t=300;
 script.forEach(function(m){if(m.k==='n'){timers.push(setTimeout(function(){ty.classList.add('on')},t));t+=1500}
 timers.push(setTimeout(function(){ty.classList.remove('on');add(m)},t));t+=m.k==='c'?1700:(m.k==='sys'?1200:2300)});
@@ -93,9 +94,57 @@ var v=+inC.value*(+inR.value/100)*(+inT.value);animTo(v);var p=PL.find(function(
 function animTo(v){var s=cur2,st=performance.now();if(reduce){res.textContent='R$ '+fmt(v,0);cur2=v;return}(function f(n){var k=Math.min(1,(n-st)/500),e=1-Math.pow(1-k,3);res.textContent='R$ '+fmt(s+(v-s)*e,0);if(k<1)requestAnimationFrame(f);else cur2=v})(st)}
 [inC,inR,inT].forEach(function(i){i.addEventListener('input',upd)});upd()}
 
-/* formulário -> WhatsApp */
-var fm=$('[data-wa-form]');
-if(fm){fm.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(fm),t='Olá! Quero conhecer a NX Cobrança.%0A%0A';
-['nome','empresa','clientes','mensagem'].forEach(function(k){var v=(d.get(k)||'').toString().trim();if(v){var l={nome:'Nome',empresa:'Empresa',clientes:'Clientes cobrados',mensagem:'Dúvida'}[k];t+=l+': '+encodeURIComponent(v)+'%0A'}});
-window.open('https://wa.me/'+fm.dataset.wa+'?text='+t,'_blank','noopener')})}
+/* formulário de contato: o WhatsApp só abre com tudo preenchido */
+var LS='nxc_lead',store={get:function(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}},set:function(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}}};
+function digits(v){return (v||'').replace(/\D/g,'')}
+function maskPhone(v){var d=digits(v);if(d.indexOf('55')===0&&d.length>11)d=d.slice(2);d=d.slice(0,11);
+if(d.length>7)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);if(d.length>2)return '('+d.slice(0,2)+') '+d.slice(2);if(d.length)return '('+d;return ''}
+var DDD=/^(1[1-9]|2[12478]|3[1-5789]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])$/;
+var V={nome:function(v){var p=v.trim().split(/\s+/).filter(function(x){return x.length>1});return p.length>=2&&v.trim().length>=5},
+whats:function(v){var d=digits(v);return d.length===11&&DDD.test(d.slice(0,2))&&d.charAt(2)==='9'||d.length===10&&DDD.test(d.slice(0,2))&&/[2-5]/.test(d.charAt(2))},
+empresa:function(v){return v.trim().length>=2},ramo:function(v){return !!v},clientes:function(v){return !!v}};
+var FIELDS=['nome','whats','empresa','ramo','clientes'];
+function initForm(f){
+var inp={};FIELDS.forEach(function(n){inp[n]=$('[name='+n+']',f)});var ok=$('[name=ok]',f),btn=$('.submit',f),bar=$('.prog i',f),cnt=$('[data-n]',f),done=$('.done',f),touched={};
+function valid(n){return V[n](inp[n].value)}
+function show(n){var g=inp[n].closest('.fg'),v=valid(n);g.classList.toggle('bad',!v);g.classList.toggle('good',v&&!!inp[n].value)}
+function state(){var c=0;FIELDS.forEach(function(n){if(valid(n))c++});if(ok.checked)c++;
+if(cnt)cnt.textContent=c;if(bar)bar.style.width=(c/6*100)+'%';btn.disabled=c<6;return c===6}
+FIELDS.forEach(function(n){var e=inp[n].tagName==='SELECT'?'change':'input';
+inp[n].addEventListener(e,function(){if(n==='whats')inp[n].value=maskPhone(inp[n].value);if(touched[n])show(n);state()});
+inp[n].addEventListener('blur',function(){touched[n]=true;if(inp[n].value||n==='nome')show(n)})});
+ok.addEventListener('change',function(){ok.closest('.chk').classList.remove('bad');state()});
+var sv=store.get();FIELDS.slice(0,3).forEach(function(n){if(sv[n]&&!inp[n].value)inp[n].value=n==='whats'?maskPhone(sv[n]):sv[n]});
+state();
+function msg(d){var pg=location.pathname.replace(/\/$/,'').split('/').pop()||'início';
+return 'Olá! Vim pelo site da NX Cobrança ('+pg+') e quero conhecer a plataforma.\n\n*Nome:* '+d.nome+'\n*WhatsApp:* '+d.whats+'\n*Empresa:* '+d.empresa+'\n*Ramo:* '+d.ramo+'\n*Clientes cobrados por mês:* '+d.clientes}
+f.addEventListener('submit',function(e){e.preventDefault();
+var bad=false;FIELDS.forEach(function(n){touched[n]=true;show(n);if(!valid(n))bad=true});
+if(!ok.checked){ok.closest('.chk').classList.add('bad');bad=true}
+if(bad||!state()){var first=$('.fg.bad input,.fg.bad select',f);if(first)first.focus();return}
+var d={};FIELDS.forEach(function(n){d[n]=inp[n].value.trim()});
+store.set({nome:d.nome,whats:d.whats,empresa:d.empresa});
+var url='https://wa.me/'+f.dataset.wa+'?text='+encodeURIComponent(msg(d));
+if(f.dataset.hook){try{var b=JSON.stringify(Object.assign({origem:location.href,quando:new Date().toISOString()},d));if(navigator.sendBeacon)navigator.sendBeacon(f.dataset.hook,new Blob([b],{type:'text/plain'}));else fetch(f.dataset.hook,{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(x){}}
+$('[data-nm]',f).textContent=d.nome.split(/\s+/)[0];
+var a=$('[data-open-wa]',f);a.href=url;
+f.classList.add('sent');done.hidden=false;
+var w=window.open(url,'_blank','noopener');if(!w){/* bloqueado: o botão manual continua disponível */}});
+var ed=$('[data-edit]',f);if(ed)ed.addEventListener('click',function(){f.classList.remove('sent');done.hidden=true;inp.nome.focus()})}
+$$('[data-lead-form]').forEach(initForm);
+
+/* qualquer CTA que levaria ao WhatsApp passa antes pelo formulário */
+var modal=$('#lead-modal'),lastFocus=null;
+function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight*.85&&r.bottom>innerHeight*.15}
+function openModal(){if(!modal)return;lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('lm-open');var f=$('input:not([type=checkbox]),select',modal);setTimeout(function(){f&&f.focus({preventScroll:true})},60)}
+function closeModal(){if(!modal||modal.hidden)return;modal.hidden=true;document.body.classList.remove('lm-open');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener('click',function(e){
+var cl=e.target.closest('[data-close]');if(cl){closeModal();return}
+var t=e.target.closest('[data-lead]');if(!t)return;e.preventDefault();
+document.body.classList.remove('menu-open');
+var hf=$('.hero-form [data-lead-form]');
+if(hf&&!hf.classList.contains('sent')&&inView(hf)){var i=$('input',hf);if(i)i.focus({preventScroll:true});hf.classList.remove('pulse');void hf.offsetWidth;hf.classList.add('pulse');return}
+if(hf&&!reduce&&window.matchMedia('(min-width:1101px)').matches&&scrollY<700){hf.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){var i2=$('input',hf);i2&&i2.focus({preventScroll:true});hf.classList.add('pulse')},500);return}
+openModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 })();
